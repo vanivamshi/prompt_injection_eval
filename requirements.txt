@@ -1,0 +1,6 @@
+inspect_ai>=0.3.200
+openai
+anthropic
+pandas
+tabulate
+pytest

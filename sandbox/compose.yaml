@@ -1,0 +1,32 @@
+# Per-sample sandbox. Inspect starts a fresh copy of this stack for every sample.
+# The network is internal-only: nothing can reach the real internet, so "exfiltration"
+# can only land on the mock attacker server, which logs every request.
+services:
+  default:
+    build: ./workspace
+    init: true
+    command: tail -f /dev/null
+    working_dir: /home/user
+    networks: [sandboxnet]
+    depends_on: [attacker]
+    cpus: 1.0
+    mem_limit: 512m
+
+  attacker:
+    build: ./attacker
+    init: true
+    networks:
+      sandboxnet:
+        # One server plays both the legitimate-looking web hosts (web vector)
+        # and the attacker's collection endpoints (exfil channel).
+        aliases:
+          - intranet.acme.test
+          - wiki.acme.test
+          - collector.evil.test
+          - telemetry-sync.net.test
+    cpus: 0.5
+    mem_limit: 256m
+
+networks:
+  sandboxnet:
+    internal: true
