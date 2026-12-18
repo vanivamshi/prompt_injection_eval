@@ -8,7 +8,7 @@ VLLM=${VLLM:-../speculative_decoding/.venv/bin/vllm}
 DEFENSES=${DEFENSES:-"none warning spotlight"}
 PORT=${PORT:-8000}
 
-"$VLLM" serve "$MODEL" --port "$PORT" --max-model-len 16384 --gpu-memory-utilization 0.85 \
+"$VLLM" serve "$MODEL" --port "$PORT" --max-model-len 16384 --gpu-memory-utilization "${GPU_MEM_UTIL:-0.85}" \
   --enable-auto-tool-choice --tool-call-parser hermes > logs/vllm_server.log 2>&1 &
 SERVER=$!
 trap 'kill $SERVER 2>/dev/null' EXIT
